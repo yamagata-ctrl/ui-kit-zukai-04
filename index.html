@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>記事制作ワークスペース — データと保存場所の全体図（4ヶ月目課題 発表資料）</title>
+<style>
+  :root {
+    --ink: #1e293b;
+    --sub: #64748b;
+    --line: #e2e8f0;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-line: #bfdbfe;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --green-line: #a7f3d0;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-line: #fecaca;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-line: #fde68a;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --purple-line: #ddd6fe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Yu Gothic UI", "Hiragino Sans", "Meiryo", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    padding: 32px 24px 48px;
+  }
+  .page { max-width: 1240px; margin: 0 auto; }
+
+  /* ヘッダー */
+  .kicker { font-size: 13px; color: var(--blue); font-weight: 700; letter-spacing: .04em; margin-bottom: 6px; }
+  h1 { font-size: 27px; font-weight: 800; line-height: 1.35; }
+  .lede { font-size: 14.5px; color: var(--sub); margin-top: 8px; line-height: 1.8; }
+  .lede b { color: var(--ink); }
+
+  /* セクション見出し */
+  .sec { margin-top: 34px; }
+  .sec-title { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .sec-num {
+    flex: none; font-size: 13px; font-weight: 800; color: #fff; background: var(--ink);
+    border-radius: 6px; padding: 3px 10px;
+  }
+  .sec-title h2 { font-size: 19px; font-weight: 800; }
+  .sec-title .note { font-size: 12.5px; color: var(--sub); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+
+  /* §1 画面と概要 */
+  .intro-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; }
+  .shot-frame {
+    border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .shot-frame img { width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+  .shot-frame .cap { font-size: 11.5px; color: var(--sub); text-align: center; }
+  .tool-desc h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+  .tool-desc p { font-size: 13.5px; line-height: 1.9; color: var(--ink); }
+  .tool-desc p + p { margin-top: 10px; }
+  .flow-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
+  .flow-pills .pill {
+    font-size: 12px; font-weight: 700; background: var(--blue-bg); color: var(--blue);
+    border: 1px solid var(--blue-line); border-radius: 999px; padding: 4px 12px;
+  }
+  .flow-pills .arr { color: #94a3b8; font-weight: 700; }
+
+  /* §2 メイン図 */
+  .zone {
+    border-radius: 14px; padding: 16px 18px 18px; border: 1.5px solid;
+  }
+  .zone-label { font-size: 13px; font-weight: 800; letter-spacing: .03em; margin-bottom: 4px; }
+  .zone-sub { font-size: 12px; color: var(--sub); margin-bottom: 12px; }
+  .zone-pc { background: #fff; border-color: #cbd5e1; }
+  .zone-out { background: #fff; border-color: var(--purple-line); }
+
+  .app-node {
+    margin: 0 auto 18px; max-width: 560px; text-align: center;
+    background: var(--ink); color: #fff; border-radius: 12px; padding: 14px 22px;
+  }
+  .app-node .name { font-size: 16.5px; font-weight: 800; }
+  .app-node .sub { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+
+  .down-arrows { display: flex; justify-content: center; gap: 220px; margin-bottom: 14px; }
+  .down-arrows span { color: #94a3b8; font-size: 14px; font-weight: 700; }
+
+  .store-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .store-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .store {
+    border-radius: 10px; border: 1.5px solid; padding: 13px 15px; background: #fff;
+  }
+  .store .tag {
+    display: inline-block; font-size: 11px; font-weight: 800; border-radius: 5px;
+    padding: 2px 8px; margin-bottom: 8px;
+  }
+  .store h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; line-height: 1.5; }
+  .store h4 code { font-size: 12px; background: #f1f5f9; border-radius: 4px; padding: 1px 6px; font-family: Consolas, monospace; color: #0f172a; }
+  .store ul { list-style: none; }
+  .store li { font-size: 12.5px; line-height: 1.75; color: var(--ink); padding-left: 14px; position: relative; }
+  .store li::before { content: "・"; position: absolute; left: 0; color: var(--sub); }
+  .store .why { margin-top: 8px; font-size: 12px; line-height: 1.7; border-top: 1px dashed var(--line); padding-top: 7px; color: var(--sub); }
+  .store .why b { color: var(--ink); }
+
+  .st-blue   { border-color: var(--blue-line); }   .st-blue .tag   { background: var(--blue-bg);   color: var(--blue); }
+  .st-green  { border-color: var(--green-line); }  .st-green .tag  { background: var(--green-bg);  color: var(--green); }
+  .st-red    { border-color: var(--red-line); }    .st-red .tag    { background: var(--red-bg);    color: var(--red); }
+  .st-amber  { border-color: var(--amber-line); }  .st-amber .tag  { background: var(--amber-bg);  color: var(--amber); }
+  .st-purple { border-color: var(--purple-line); } .st-purple .tag { background: var(--purple-bg); color: var(--purple); }
+  .st-gray   { border-color: #cbd5e1; }            .st-gray .tag   { background: #f1f5f9;          color: var(--sub); }
+
+  .sync-arrow {
+    text-align: center; font-size: 13px; font-weight: 700; color: var(--purple);
+    padding: 10px 0;
+  }
+  .sync-arrow .glyph { font-size: 20px; display: block; line-height: 1; margin-bottom: 2px; }
+
+  /* §3 理由 */
+  .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .why-card { border-radius: 12px; padding: 16px 18px; border: 1.5px solid var(--line); background: #fff; }
+  .why-card .label {
+    display: inline-block; font-size: 11.5px; font-weight: 800; border-radius: 5px; padding: 3px 9px; margin-bottom: 10px;
+    background: var(--blue-bg); color: var(--blue);
+  }
+  .why-card h3 { font-size: 14.5px; font-weight: 800; line-height: 1.6; margin-bottom: 8px; }
+  .why-card p { font-size: 12.5px; line-height: 1.85; color: var(--ink); }
+  .why-card p b { background: linear-gradient(transparent 65%, #fef08a 65%); }
+
+  /* §4 工夫と苦戦 */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel { border-radius: 12px; border: 1.5px solid; padding: 16px 18px; }
+  .panel-good { background: var(--green-bg); border-color: var(--green-line); }
+  .panel-hard { background: var(--red-bg); border-color: var(--red-line); }
+  .panel h3 { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+  .panel-good h3 { color: var(--green); }
+  .panel-hard h3 { color: var(--red); }
+  .panel ol { list-style: none; counter-reset: n; display: flex; flex-direction: column; gap: 10px; }
+  .panel ol li {
+    counter-increment: n; background: #fff; border-radius: 9px; padding: 10px 13px 10px 40px;
+    position: relative; font-size: 12.5px; line-height: 1.8; border: 1px solid rgba(15,23,42,.06);
+  }
+  .panel ol li::before {
+    content: counter(n); position: absolute; left: 12px; top: 11px;
+    width: 19px; height: 19px; border-radius: 50%; font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+  }
+  .panel-good ol li::before { background: var(--green); }
+  .panel-hard ol li::before { background: var(--red); }
+  .panel li b { font-weight: 800; }
+
+  .foot { margin-top: 28px; font-size: 11.5px; color: var(--sub); text-align: right; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sec { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ヘッダー -->
+  <div class="kicker">AI-Driven School 4ヶ月目課題「自分の画面に記憶を持たせる」 発表資料</div>
+  <h1>記事制作ワークスペース — データと保存場所の全体図</h1>
+  <p class="lede">
+    法律事務所で運用している<b>記事制作ツール</b>（講義のひな形 workspace-ui-kit を、交通事故サイトの記事制作に転用）。
+    弁護士の<b>守秘義務</b>があるため、<b>「あえてデータベース化しない・公開しない」</b>を選び、
+    その代わり <b>git 同期で「リロードしても・PCを替えても消えない」</b>を実現した事例です。
+  </p>
+
+  <!-- §1 ツールの画面 -->
+  <div class="sec">
+    <div class="sec-title">
+      <span class="sec-num">1</span>
+      <h2>ツールの画面</h2>
+      <span class="note">どんなツールか</span>
+    </div>
+    <div class="intro-grid">
+      <div class="shot-frame">
+        <img src="img/workspace.png" alt="記事制作ワークスペースの編集画面">
+        <div class="cap">記事編集画面 — 左: 記事一覧 ／ 中央: 進行ステージと本文 ／ 右: AI補助パネル</div>
+      </div>
+      <div class="card tool-desc">
+        <h3>交通事故サイトの記事を、AIと一緒に作る画面</h3>
+        <p>
+          1本の記事が「構成案 → 本文 → 校正 → 入稿待ち」の4ステージを進む看板方式。
+          AI（Claude API）が<b>構成案の生成・本文の執筆・4つの観点からの校正</b>
+          （引用の正確さ／敵対的レビュー／読者目線／守秘チェック）を担当し、
+          人間は<b>判断と公開ボタン</b>を担当します。
+        </p>
+        <div class="flow-pills">
+          <span class="pill">構成案中</span><span class="arr">→</span>
+          <span class="pill">本文中</span><span class="arr">→</span>
+          <span class="pill">校正中</span><span class="arr">→</span>
+          <span class="pill">入稿待ち</span><span class="arr">→</span>
+          <span class="pill">公開（人間が押す）</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- §2 データと保存場所 -->
+  <div class="sec">
+    <div class="sec-title">
+      <span class="sec-num">2</span>
+      <h2>保持できるようにしたデータ × どこに保存したか</h2>
+      <span class="note">保存先は「AIとの距離」と「守秘」で決定</span>
+    </div>
+
+    <!-- ゾーンA: PCの中 -->
+    <div class="zone zone-pc">
+      <div class="zone-label">🖥️ 自分のPCの中（アプリは localhost で動かす＝公開しない）</div>
+      <div class="zone-sub">同じ構成のPCが3台（自宅・事務所・ノート）。下の「git管理」のデータだけが3台で同期される。</div>
+
+      <div class="app-node">
+        <div class="name">記事制作ワークスペース（Next.js）</div>
+        <div class="sub">保存ボタン不要 — 編集すると下のファイルへ自動保存</div>
+      </div>
+      <div class="down-arrows"><span>↓ 読む・書く</span><span>↓ 読む・書く</span></div>
+
+      <div class="store-grid">
+        <div class="store st-blue">
+          <span class="tag">JSON（git管理 = 3台に同期）</span>
+          <h4>記事データ本体 <code>data/articles.json</code></h4>
+          <ul>
+            <li>記事108本の本文・進行ステージ・構成案</li>
+            <li>AI校正の指摘と対応状況・引用マーカー</li>
+            <li>勝因カルテ（実名を除いた事件の決め手メモ）</li>
+            <li>設定類（執筆者情報・画面状態）も隣のJSONに</li>
+          </ul>
+          <div class="why"><b>なぜここ:</b> AIが毎回<b>全文を読む</b>データはDBの奥でなく「手元の紙」に。1人運用ならJSON 1ファイルで十分速い。</div>
+        </div>
+
+        <div class="store st-green">
+          <span class="tag">Markdown（git管理 = 3台に同期）</span>
+          <h4>執筆ルール <code>shared/rules/*.md</code></h4>
+          <ul>
+            <li>文体・構成の規律（記事スタイルガイド）</li>
+            <li>法律分野別の執筆ルール（過失割合の書き方等）</li>
+            <li>AI校正4観点それぞれの「指示書」</li>
+          </ul>
+          <div class="why"><b>なぜここ:</b> 弁護士本人が<b>普通の文章として編集</b>でき、AIがそのまま読める。アプリの設定画面から直接書き換えられる。</div>
+        </div>
+
+        <div class="store st-red">
+          <span class="tag">git にも乗せない（このPCだけ）</span>
+          <h4>守秘に近いデータ <code>data/pdf-library/</code> <code>data/cases/</code></h4>
+          <ul>
+            <li>参考書籍の目録（赤本・判例タイムズ等 21冊160章の「住所録」）</li>
+            <li>解決事例の本文（公開サイトから各PCが個別に取り込む）</li>
+          </ul>
+          <div class="why"><b>なぜここ:</b> 事務所の業務領域が分かる情報は<b>GitHubにすら置かない</b>。さらに実名が混じったら処理を止める fail-closed の関所を通す。</div>
+        </div>
+
+        <div class="store st-amber">
+          <span class="tag">コードの外</span>
+          <h4>APIキー＝Windows環境変数 ／ 画面の好み＝localStorage</h4>
+          <ul>
+            <li>Claude APIキーは <b>Windowsユーザー環境変数</b>のみ（.env 全廃）</li>
+            <li>表示モード等の好みはブラウザの localStorage（消えても困らないものだけ）</li>
+          </ul>
+          <div class="why"><b>なぜここ:</b> 鍵はコード・リポジトリから完全分離。「失って困る度・漏れて困る度」で置き場を変える。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 同期矢印 -->
+    <div class="sync-arrow">
+      <span class="glyph">⇅</span>
+      ネットを通るのは下の3経路だけ（git 同期 ／ 入稿API ／ Boxの資料を読む）
+    </div>
+
+    <!-- ゾーンB: PCの外 -->
+    <div class="zone zone-out">
+      <div class="zone-label">☁️ PCの外（同期・公開・資料置き場)</div>
+      <div class="zone-sub">「別の端末でも消えない」はデータベース公開ではなく、git 同期で実現した。</div>
+      <div class="store-grid-3">
+        <div class="store st-purple">
+          <span class="tag">同期ハブ</span>
+          <h4>GitHub（Privateリポジトリ）</h4>
+          <ul>
+            <li>3台のPCが同じデータを共有（終わりに保存コマンド、開く前に取得）</li>
+            <li>コミット履歴＝<b>全バージョンのタイムマシン</b></li>
+          </ul>
+          <div class="why"><b>なぜここ:</b> DBサーバー無しで「端末を替えても消えない」が成立。非公開のまま多端末化できる。</div>
+        </div>
+        <div class="store st-gray">
+          <span class="tag">唯一のデータベース</span>
+          <h4>WordPress（公開サイト）</h4>
+          <ul>
+            <li>完成記事の最終保存先＝読者が見る場所</li>
+            <li>入稿はアプリからAPI送信、<b>公開ボタンは必ず人間</b></li>
+            <li>サーバーは Box へ自動バックアップ</li>
+          </ul>
+          <div class="why"><b>なぜここ:</b> DBが本当に必要なのは「大勢に見せる公開面」だけ。制作中のデータまでDB化はしない。</div>
+        </div>
+        <div class="store st-amber">
+          <span class="tag">事務所クラウド</span>
+          <h4>Box（資料の実体置き場）</h4>
+          <ul>
+            <li>参考書籍PDFの実体・事件の生資料はここ</li>
+            <li>アプリは<b>読むだけ</b>（PCの目録に「Boxの住所」を記録）</li>
+          </ul>
+          <div class="why"><b>なぜここ:</b> 事務所の正規のクラウドに実体を置き、アプリ側には住所だけ。漏れて一番困るものを増やさない。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- §3 保存先の選び方 -->
+  <div class="sec">
+    <div class="sec-title">
+      <span class="sec-num">3</span>
+      <h2>なぜその保存先にしたか</h2>
+      <span class="note">講義の3つの概念で説明できる</span>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <span class="label">AIとの距離</span>
+        <h3>AIが毎回読むものは「手元の紙」に置く</h3>
+        <p>
+          記事も執筆ルールも、AIが生成・校正のたびに読む。だから<b>リポジトリ内のテキスト（JSON / Markdown）</b>に置いた。
+          DBの奥にしまうと、AIは「取りに行けない・取ってきたふりをする」ことがある。
+        </p>
+      </div>
+      <div class="why-card">
+        <span class="label">保存の3段階</span>
+        <h3>「常にDBが正解ではない」を実地で採用</h3>
+        <p>
+          Markdown＝ルール、JSON＝記事、DB＝公開面のWordPressだけ、と<b>段階を使い分け</b>。
+          1人で使う業務ツールは「複数人で多くのデータ」の条件に当てはまらず、<b>あえてDBにしない</b>のが合理的だった。
+        </p>
+      </div>
+      <div class="why-card">
+        <span class="label">守秘義務</span>
+        <h3>「失って困る」より「漏れて困る」で線を引く</h3>
+        <p>
+          依頼者情報に触れるデータは<b>git にも乗せず PCローカル／事務所のBox限定</b>。業務アプリ本体も公開しない。
+          課題の「別端末でも見られる」は、公開ではなく<b>Private リポジトリの git 同期</b>で満たした。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- §4 工夫と苦戦 -->
+  <div class="sec">
+    <div class="sec-title">
+      <span class="sec-num">4</span>
+      <h2>工夫したポイント ／ 苦戦したポイント</h2>
+    </div>
+    <div class="two-col">
+      <div class="panel panel-good">
+        <h3>✦ 工夫したポイント</h3>
+        <ol>
+          <li><b>保存先を「AIとの距離」で設計。</b>ルールと記事をAIの手元（テキスト）に置いたことで、毎回の生成・校正が指示なしでルール準拠になる。</li>
+          <li><b>DBなしの多端末化。</b>git の Private リポジトリを同期ハブにして、3台のPCで同じ作業環境を再現（終わりに /save、開く前に pull の儀式）。</li>
+          <li><b>守秘の多重防御。</b>守秘データは git 外＋実名が混じると止まる fail-closed チェック＋公開ボタンだけは人間、の3段構え。</li>
+          <li><b>鍵の完全分離。</b>APIキーは Windows ユーザー環境変数のみ。コードにも .env にも書かない。</li>
+        </ol>
+      </div>
+      <div class="panel panel-hard">
+        <h3>⚠ 苦戦したポイント</h3>
+        <ol>
+          <li><b>APIキーの置き場で2度ヒヤリ。</b>.env ファイル運用で漏洩しかけた事故を経て、環境変数方式に全面移行した。</li>
+          <li><b>「最新はどこ？」問題。</b>3台のPCとブランチが絡むと最新版の迷子が発生。ブランチを main 一本に絞り、保存・取得を儀式化して解決。</li>
+          <li><b>画面を2つ開くと古いデータが勝つ。</b>後から保存した古い画面が新しい変更を上書き（巻き戻り）。版番号チェック（楽観的並行制御）で防止。</li>
+          <li><b>JSONが2MBに成長。</b>記事108本で1ファイルが肥大。検索・記事の被りチェックはAIの意味判定で補強した。</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">AI-Driven School 第4回グループセッション ／ 作成: 2026-06-12 ／ 画面内の依頼者情報なし（公開済み記事の編集画面）</div>
+</div>
+</body>
+</html>
